@@ -1,0 +1,21 @@
+services:
+  agent-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:?set LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+    restart: unless-stopped
+
+  mcp-server:
+    build: .
+    command: ["python", "-m", "agent.mcp_server"]
+    ports:
+      - "8001:8001"
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8001"
+    restart: unless-stopped
